@@ -17,6 +17,11 @@ dependencies = [
     "xgboost>=3.4.1",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+]
+
 [project.scripts]
 deployez-un-modele-de-machine-learning-bouzendaga-zakaria = "deployez_un_modele_de_machine_learning_bouzendaga_zakaria:main"
 

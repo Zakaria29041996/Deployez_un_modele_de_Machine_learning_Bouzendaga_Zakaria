@@ -1,0 +1,7 @@
+-- Import du CSV dans PostgreSQL Docker local.
+-- Chemin disponible dans le conteneur via compose.yaml : /data/raw/2016_Building_Energy_Benchmarking.csv
+
+\set ON_ERROR_STOP on
+TRUNCATE TABLE building_dataset;
+
+\copy building_dataset (ose_building_id,data_year,building_type,primary_property_type,property_name,address,city,state,zip_code,tax_parcel_identification_number,council_district_code,neighborhood,latitude,longitude,year_built,number_of_buildings,number_of_floors,property_gfa_total,property_gfa_parking,property_gfa_building,list_of_all_property_use_types,largest_property_use_type,largest_property_use_type_gfa,second_largest_property_use_type,second_largest_property_use_type_gfa,third_largest_property_use_type,third_largest_property_use_type_gfa,years_energy_star_certified,energy_star_score,site_eui_kbtu_sf,site_eui_wn_kbtu_sf,source_eui_kbtu_sf,source_eui_wn_kbtu_sf,site_energy_use_kbtu,site_energy_use_wn_kbtu,steam_use_kbtu,electricity_kwh,electricity_kbtu,natural_gas_therms,natural_gas_kbtu,default_data,comments,compliance_status,outlier,total_ghg_emissions,ghg_emissions_intensity) FROM '/data/raw/2016_Building_Energy_Benchmarking.csv' WITH (FORMAT CSV, HEADER true);

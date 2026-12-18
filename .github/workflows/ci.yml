@@ -18,6 +18,24 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: energy
+          POSTGRES_USER: energy_app
+          POSTGRES_PASSWORD: change-me
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U energy_app -d energy"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://energy_app:change-me@localhost:5432/energy
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

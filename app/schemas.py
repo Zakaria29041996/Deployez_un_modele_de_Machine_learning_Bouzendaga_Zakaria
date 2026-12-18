@@ -22,4 +22,5 @@ class BuildingFeatures(BaseModel):
 
 
 class PredictionResponse(BaseModel):
+    request_id: int = Field(ge=1)
     predicted_site_energy_kbtu: float = Field(ge=0)

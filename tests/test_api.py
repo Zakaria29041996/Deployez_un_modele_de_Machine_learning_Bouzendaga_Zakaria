@@ -1,5 +1,8 @@
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
+from app.database import SessionLocal
+from app.db_models import Prediction, PredictionRequest
 from app.main import app
 
 
@@ -36,7 +39,19 @@ def test_predict_endpoint():
 
     assert response.status_code == 200
     body = response.json()
+    assert body["request_id"] >= 1
     assert body["predicted_site_energy_kbtu"] >= 0
+
+    with SessionLocal() as db:
+        request = db.get(PredictionRequest, body["request_id"])
+        prediction = db.scalar(
+            select(Prediction).where(Prediction.request_id == body["request_id"])
+        )
+
+        assert request is not None
+        assert request.features["Neighborhood"] == "BALLARD"
+        assert prediction is not None
+        assert prediction.predicted_site_energy_kbtu == body["predicted_site_energy_kbtu"]
 
 
 def test_predict_rejects_missing_field():

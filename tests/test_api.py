@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
@@ -6,7 +7,11 @@ from app.db_models import Prediction, PredictionRequest
 from app.main import app
 
 
-client = TestClient(app)
+@pytest.fixture
+def client():
+    with TestClient(app) as test_client:
+        yield test_client
+
 
 VALID_BUILDING = {
     "Neighborhood": "BALLARD",
@@ -27,14 +32,14 @@ VALID_BUILDING = {
 }
 
 
-def test_health_endpoint():
+def test_health_endpoint(client):
     response = client.get("/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "model_loaded": True}
 
 
-def test_predict_endpoint():
+def test_predict_endpoint(client):
     response = client.post("/predict", json=VALID_BUILDING)
 
     assert response.status_code == 200
@@ -54,7 +59,7 @@ def test_predict_endpoint():
         assert prediction.predicted_site_energy_kbtu == body["predicted_site_energy_kbtu"]
 
 
-def test_predict_rejects_missing_field():
+def test_predict_rejects_missing_field(client):
     invalid_building = VALID_BUILDING.copy()
     invalid_building.pop("Neighborhood")
 
@@ -63,7 +68,7 @@ def test_predict_rejects_missing_field():
     assert response.status_code == 422
 
 
-def test_predict_rejects_extra_field():
+def test_predict_rejects_extra_field(client):
     invalid_building = VALID_BUILDING | {"unknown_feature": 123}
 
     response = client.post("/predict", json=invalid_building)

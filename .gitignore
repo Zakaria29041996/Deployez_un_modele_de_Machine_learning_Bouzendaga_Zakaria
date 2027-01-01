@@ -18,3 +18,12 @@ wheels/
 # IDE and OS files
 .vscode/
 .DS_Store
+
+# Test and coverage reports
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# MkDocs build
+site/

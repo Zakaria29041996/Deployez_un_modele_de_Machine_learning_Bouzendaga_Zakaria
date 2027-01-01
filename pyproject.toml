@@ -5,21 +5,30 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.168.3",
     "imbalanced-learn>=0.14.2",
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
     "matplotlib-venn>=1.1.2",
     "numpy>=2.5.4",
     "pandas>=3.1.1",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
     "scikit-learn>=1.9.1",
     "seaborn>=0.13.2",
     "shap>=0.54.1",
+    "sqlalchemy>=2.1.10",
+    "uvicorn>=0.58.0",
     "xgboost>=3.4.1",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
+    "mkdocs>=1.6.1",
+    "mkdocs-material>=9.8.3",
     "pytest>=8.4.2",
+    "pytest-cov>=7.1.0",
 ]
 
 [project.scripts]
@@ -28,3 +37,7 @@ deployez-un-modele-de-machine-learning-bouzendaga-zakaria = "deployez_un_modele_
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

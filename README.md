@@ -1,39 +1,155 @@
-## Modèle
+# Déploiement d’un modèle de consommation énergétique
 
-Le projet utilise un modèle ElasticNet optimisé avec une recherche par grille.
+Ce projet expose et trace les prédictions d’un modèle ElasticNet déjà entraîné, estimant la consommation annuelle totale d’un bâtiment non résidentiel. L’entraînement est réalisé dans le notebook d’analyse ; l’application charge uniquement l’artefact `elasticnet_energy_model.joblib`.
 
-Il apprend à prédire la cible `SiteEnergyUse(kBtu)` sur les bâtiments non résidentiels.
+## Objectif
 
-Pendant l’entraînement, la cible est transformée avec :
+- prédire `SiteEnergyUse(kBtu)` ;
+- exposer les prédictions avec FastAPI ;
+- enregistrer les entrées et sorties dans PostgreSQL ;
+- automatiser les tests avec Pytest et GitHub Actions ;
+- préparer un POC reproductible avec Docker Compose.
 
-```python
-y_train = np.log1p(train_df["SiteEnergyUse(kBtu)"])
+## Modèle retenu
+
+Le modèle final est un ElasticNet entraîné sur `log1p(SiteEnergyUse(kBtu))`. Les prédictions sont transformées avec `expm1` pour retrouver les kBtu.
+
+Résultats principaux :
+
+- validation croisée ElasticNet : R² = 0,732 ;
+- test : R² = 0,670 ;
+- test : MAE = 0,503 en échelle log ;
+- test : RMSE = 0,676 en échelle log.
+
+## Déploiement local
+
+À ce stade, l’application n’est pas déployée sur un serveur public ni sur une plateforme cloud. Elle fonctionne uniquement en local avec Uvicorn, Docker Compose et PostgreSQL.
+
+- API locale : `http://127.0.0.1:8000`
+- Swagger local : `http://127.0.0.1:8000/docs`
+- PostgreSQL local : port `5432`
+
+## Architecture
+
+```text
+Client HTTP
+  -> FastAPI /predict
+  -> validation Pydantic
+  -> ElasticNet
+  -> inverse log1p/expm1
+  -> SQLAlchemy
+  -> PostgreSQL
+  -> réponse HTTP avec request_id
 ```
 
-## Pipeline CI
+Voir `docs/architecture.md`.
 
-La CI GitHub Actions est définie dans `.github/workflows/ci.yml`. Elle est déclenchée sur les changements vers `main`, `dev` et les branches `feature/**`, ainsi que pour les pull requests vers `main` ou `dev`.
+## Structure du dépôt
 
-Elle exécute automatiquement :
-
-1. l’installation de Python 3.12 avec `uv`;
-2. la synchronisation verrouillée des dépendances avec `uv sync --locked`;
-3. les tests du dépôt avec `uv run pytest -v`.
-
-## Tests locaux
-
-```bash
-uv lock
-uv sync --locked
-uv run pytest -v
+```text
+app/                 API, schémas, modèle et accès PostgreSQL
+data/                 dataset brut et données transformées
+sql/                  scripts PostgreSQL
+ tests/               tests unitaires et fonctionnels
+.github/workflows/    CI GitHub Actions
+docs/                 documentation MkDocs
+elasticnet_energy_model.joblib
+compose.yaml
+pyproject.toml
+uv.lock
+README.md
 ```
 
-## Configuration locale
+## Installation
 
-Copiez le modèle d’environnement sans enregistrer vos secrets réels dans Git :
+Prérequis : Docker Desktop, `uv` et Git.
 
 ```bash
 cp .env.example .env
+uv sync --locked
+docker compose --env-file .env.example up -d postgres
+docker compose --env-file .env.example ps
 ```
 
-Les variables réelles doivent rester dans `.env`, les secrets GitHub Actions ou la plateforme de déploiement. Elles ne doivent jamais être ajoutées au dépôt.
+Initialiser les tables et importer le CSV :
+
+```bash
+docker compose --env-file .env.example exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U energy_app -d energy -f /sql/01_create_tables.sql
+
+docker compose --env-file .env.example exec -T postgres \
+  psql -v ON_ERROR_STOP=1 -U energy_app -d energy -f /sql/02_import_data.sql
+```
+
+## Lancer l’API
+
+```bash
+uv run uvicorn app.main:app --reload
+```
+
+Swagger : <http://127.0.0.1:8000/docs>
+
+## Endpoint de prédiction
+
+`POST /predict` attend les 15 features du modèle et retourne la consommation en kBtu ainsi que l’identifiant de la requête.
+
+```bash
+curl -X POST http://127.0.0.1:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "Neighborhood":"BALLARD",
+    "NumberofBuildings":1,
+    "LargestPropertyUseType":"Office",
+    "SecondLargestPropertyUseType":"Aucun",
+    "SecondLargestPropertyUseTypeGFA":0,
+    "ThirdLargestPropertyUseType":"Aucun",
+    "ThirdLargestPropertyUseTypeGFA":0,
+    "nb_usages":1,
+    "has_gas":1,
+    "has_steam":0,
+    "AgeBatiment":30,
+    "SurfaceParEtage":50000,
+    "RatioParking":0.1,
+    "RatioUsagePrincipal":1,
+    "LogSurface":12
+  }'
+```
+
+## Tests
+
+```bash
+DATABASE_URL="postgresql+psycopg://energy_app:change-me@localhost:5432/energy" \
+uv run pytest --cov=app --cov-report=term-missing --cov-report=xml -v
+```
+
+La suite couvre l’API, Pydantic, l’artefact modèle, le service de prédiction, la configuration et PostgreSQL.
+
+## CI/CD
+
+GitHub Actions exécute les tests à chaque push vers `main`, `dev` ou `feature/**`, et pour les pull requests vers `main` ou `dev`.
+
+Le CD n’est pas encore configuré : il faudra ajouter Docker, un environnement de destination, les secrets PostgreSQL et un déploiement automatisé.
+
+## Documentation MkDocs
+
+```bash
+uv run mkdocs serve
+```
+
+Documentation disponible sur <http://127.0.0.1:8000>.
+
+Pages :
+
+- `docs/architecture.md`
+- `docs/model.md`
+- `docs/api.md`
+- `docs/database.md`
+- `docs/testing.md`
+- `docs/maintenance.md`
+
+## Sécurité
+
+- `.env` est ignoré par Git ;
+- `.env.example` ne contient que des valeurs locales fictives ;
+- les vrais mots de passe doivent être gardés hors du dépôt ;
+- les données confidentielles ne doivent pas être publiées.

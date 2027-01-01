@@ -1,0 +1,25 @@
+site_name: Documentation du projet de consommation énergétique
+site_description: API FastAPI, modèle ElasticNet et traçabilité PostgreSQL
+
+nav:
+  - Accueil: index.md
+  - Architecture: architecture.md
+  - Modèle: model.md
+  - API: api.md
+  - Base de données: database.md
+  - Tests: testing.md
+  - Déploiement: deployment.md
+  - Maintenance: maintenance.md
+
+theme:
+  name: material
+  language: fr
+
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format

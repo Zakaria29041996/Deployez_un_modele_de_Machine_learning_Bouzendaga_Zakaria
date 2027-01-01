@@ -12,6 +12,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./sql:/sql:ro
+      - ./sql:/docker-entrypoint-initdb.d:ro
       - ./data/raw:/data/raw:ro
     healthcheck:
       test:

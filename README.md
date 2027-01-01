@@ -139,6 +139,17 @@ Réponse exemple :
 }
 ```
 
+## Rapport de couverture
+
+Pour mesurer la couverture des modules `app/` :
+
+```bash
+DATABASE_URL="postgresql+psycopg://energy_app:change-me@localhost:5432/energy" \
+uv run pytest --cov=app --cov-report=term-missing --cov-report=html -v
+```
+
+Le rapport HTML est généré dans `htmlcov/`. Ce dossier est ignoré par Git et ne doit pas être committé.
+
 ### Schéma de la base de données
 
 ```mermaid

@@ -1,6 +1,6 @@
 # Déploiement d’un modèle de consommation énergétique
 
-Ce projet entraîne, expose et trace les prédictions d’un modèle estimant la consommation annuelle totale d’un bâtiment non résidentiel.
+Ce projet expose et trace les prédictions d’un modèle ElasticNet déjà entraîné, estimant la consommation annuelle totale d’un bâtiment non résidentiel. L’entraînement est réalisé dans le notebook d’analyse ; l’application charge uniquement l’artefact `elasticnet_energy_model.joblib`.
 
 ## Objectif
 
@@ -20,6 +20,14 @@ Résultats principaux :
 - test : R² = 0,670 ;
 - test : MAE = 0,503 en échelle log ;
 - test : RMSE = 0,676 en échelle log.
+
+## Déploiement local
+
+À ce stade, l’application n’est pas déployée sur un serveur public ni sur une plateforme cloud. Elle fonctionne uniquement en local avec Uvicorn, Docker Compose et PostgreSQL.
+
+- API locale : `http://127.0.0.1:8000`
+- Swagger local : `http://127.0.0.1:8000/docs`
+- PostgreSQL local : port `5432`
 
 ## Architecture
 

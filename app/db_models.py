@@ -1,6 +1,7 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, BigInteger, DateTime, Double, ForeignKey, String, func
+from sqlalchemy import BigInteger, DateTime, Double, ForeignKey, String, func
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -10,7 +11,7 @@ class PredictionRequest(Base):
     __tablename__ = "prediction_requests"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    features: Mapped[dict] = mapped_column(JSON, nullable=False)
+    features: Mapped[dict] = mapped_column(JSONB, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

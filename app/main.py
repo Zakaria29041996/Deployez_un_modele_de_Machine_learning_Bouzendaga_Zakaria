@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 from sqlalchemy.orm import Session
 
-from app.database import Base, engine, get_db
+from app.database import get_db, initialize_database
 from app.db_models import Prediction, PredictionRequest
 from app.model_service import ModelService
 from app.schemas import BuildingFeatures, PredictionResponse
@@ -11,7 +11,7 @@ from app.schemas import BuildingFeatures, PredictionResponse
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    initialize_database()
     yield
 
 

@@ -50,7 +50,7 @@ Voir `docs/architecture.md`.
 app/                 API, schémas, modèle et accès PostgreSQL
 data/                 dataset brut et données transformées
 sql/                  scripts PostgreSQL
- tests/               tests unitaires et fonctionnels
+tests/               tests unitaires et fonctionnels
 .github/workflows/    CI GitHub Actions
 docs/                 documentation MkDocs
 elasticnet_energy_model.joblib
